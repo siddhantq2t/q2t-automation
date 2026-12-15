@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  q2t-automation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: q2t-automation-dashboard
+    ports:
+      - "3002:3002"
+      - "6080-6084:6080-6084"  # per-user noVNC live views (LIVE_VIEW_POOL_SIZE=5)
+      - "9323:9323"
+    environment:
+      - NODE_ENV=development
+      - PORT=3002
+      - ENV=staging
+      - LIVE_VIEW_PORT_BASE=6080
+      - LIVE_VIEW_POOL_SIZE=5
+      - LIVE_VIEW_ENABLED=true
+      - BASE_URL=${BASE_URL:-https://staging.quest2travel.org}
+      - API_BASE_URL=${API_BASE_URL:-https://staging.quest2travel.org}
+      # Prod all schedule + Teams (webhook from host env / secrets — do not commit)
+      - SCHEDULE_PROD_ALL_ENABLED=${SCHEDULE_PROD_ALL_ENABLED:-true}
+      - SCHEDULE_PROD_ALL_HOURS=${SCHEDULE_PROD_ALL_HOURS:-1}
+      - SCHEDULE_FAIL_RETRY_DELAY_MS=${SCHEDULE_FAIL_RETRY_DELAY_MS:-60000}
+      - SCHEDULE_PROD_ALL_RUN_ON_START=${SCHEDULE_PROD_ALL_RUN_ON_START:-true}
+      - TEAMS_NOTIFY_ENABLED=${TEAMS_NOTIFY_ENABLED:-true}
+      - TEAMS_WEBHOOK_URL=${TEAMS_WEBHOOK_URL:-}
+      - DASHBOARD_PUBLIC_URL=${DASHBOARD_PUBLIC_URL:-http://10.212.125.210:8001}
+    volumes:
+      # Persist last N HTML reports + videos (archived/ + per-run dirs)
+      - ./test-results:/app/q2t-automation/test-results
+      - ./test-results-runs:/app/q2t-automation/test-results-runs
+      - ./playwright-report:/app/q2t-automation/playwright-report
+      - ./playwright-report-runs:/app/q2t-automation/playwright-report-runs
+      - ./allure-results:/app/q2t-automation/allure-results
+      - ./allure-report:/app/q2t-automation/allure-report
+      - ./logs:/app/q2t-automation/logs
+      # Mount .env file if it exists (optional)
+      - ./.env.staging:/app/q2t-automation/.env.staging:ro
+    # Optional: MAX_ARCHIVED_REPORTS=10 (default) — keep last N archived HTML+webm
+    networks:
+      - q2t-automation-network
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+networks:
+  q2t-automation-network:
+    driver: bridge
+
+

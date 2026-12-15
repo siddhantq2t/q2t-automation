@@ -1,0 +1,19 @@
+{
+  "name": "q2t-automation-teams-bot",
+  "version": "1.0.0",
+  "description": "Microsoft Teams bot — Q2T automation only (group chat trigger + results)",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "botbuilder": "^4.23.1",
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2"
+  }
+}

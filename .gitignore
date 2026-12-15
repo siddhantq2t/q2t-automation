@@ -1,0 +1,56 @@
+# Node modules
+node_modules/
+
+# Test results and reports
+test-results/
+test-results-runs/
+playwright-report/
+playwright-report-runs/
+allure-results/
+allure-report/
+
+# Dashboard runtime state (per-machine run history)
+dashboard/test-history.json
+dashboard/teams-health-state.json
+
+# Generated / session test data (rewritten on each run)
+test-data/.auth-state.json
+test-data/funnel-resume-state.json
+test-data/generated/test-data.json
+
+# Logs
+logs/
+*.log
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+dist/
+build/
+
+# Screenshots
+screenshots/
+
+# Coverage
+coverage/
+
+# Playwright
+.auth/
+playwright/.cache/
+
+# Local tooling (not part of the framework)
+.tokensaver/
+

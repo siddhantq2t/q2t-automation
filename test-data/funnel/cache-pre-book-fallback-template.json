@@ -1,0 +1,128 @@
+{
+  "_comment": "Fallback only when fltLookUpKey/jrnyKey not captured. Runtime swaps itId (+ orch base URL from FLIGHTS_ORCH_BASE_URL). Body flight keys ignored for mint.",
+  "queryDefaults": {
+    "region": "in",
+    "language": "eng",
+    "currency": "INR",
+    "lob": "CORP",
+    "funnelType": "INTERNATIONAL"
+  },
+  "headers": {
+    "content-type": "application/json",
+    "x-gommt-lob": "CORP",
+    "x-gommt-src": "MMT",
+    "x-gommt-pfm": "DESKTOP",
+    "x-gommt-brand": "MMT",
+    "x-gommt-os": "DESKTOP",
+    "x-gommt-language": "eng",
+    "x-gommt-uuid": "32cf240f-4c89-4b79-8600-c48cd226b6d4",
+    "x-gommt-app-ver": "1.0.0",
+    "x-gommt-device-id": "q2t-auto-32cf240f",
+    "x-gommt-vid": "q2t-auto-32cf240f",
+    "x-gommt-user-auth": "guest",
+    "x-gommt-user-ip": "127.0.0.1",
+    "x-gommt-page-type": "REVIEW",
+    "x-gommt-region": "in",
+    "x-gommt-currency": "INR",
+    "x-gommt-country-code": "in",
+    "x-gommt-profile-type": "BUSINESS",
+    "x-gommt-b2b-partner-name": "Q2T",
+    "x-gommt-org-id": "1411010",
+    "x-gommt-flight-org-id": "1411010",
+    "x-gommt-org-type": "SME_DEFAULT",
+    "x-gommt-request-id": "REQ_32cf240f-4c89-4b79-8600-c48cd226b6d4",
+    "x-gommt-mcid": "0",
+    "x-gommt-cr-id": "92e9d43a-5c1f-4c46-8cc2-310c08a44765"
+  },
+  "body": {
+    "travellerInputInfos": {
+      "associatedTravellers": [
+        {
+          "travellerId": "B2B_TRAVELLER_0",
+          "infoDetail": {
+            "rowFields": {
+              "EMAIL": "anthol.barrow@go-mmt.com",
+              "FIRST_NAME": "HARSH",
+              "LAST_NAME": "TEST",
+              "GENDER": "MALE",
+              "MOBILE_COUNTRY_CODE": "91",
+              "MOBILE_NUMBER": "9876543210",
+              "DOB": "1990-01-15",
+              "PASSPORT_NUMBER": "Z9876543",
+              "PASSPORT_ISSUING_COUNTRY": "IN",
+              "PASSPORT_DATE_OF_EXPIRY": "2030-01-15"
+            },
+            "IsPrimary": true
+          },
+          "paxType": "ADULT",
+          "selected": true
+        }
+      ],
+      "contactDetails": {
+        "rowFields": {
+          "COUNTRY_NAME": "India",
+          "MOBILE_NUMBER": "9876543210",
+          "EMAIL": "anthol.barrow@go-mmt.com",
+          "COUNTRY_CODE": "91"
+        }
+      },
+      "gstDetails": {
+        "rowFields": {
+          "REGISTRATION_NO": "27AAACQ0519P1Z7",
+          "REGISTERED_COMPANY_NAME": "MAKEMYTRIP",
+          "REGISTERED_COMPANY_ADDRESS": "BIRLA AURORA LEVEL 16 DR ANNIE BESA"
+        },
+        "optIn": true
+      }
+    },
+    "bookingInfo": {
+      "journeyInfo": [
+        {
+          "flightDtlsLevelInfo": [
+            {
+              "fltLookUpKey": "CCU$DEL$2026-09-05 16:10$SQ-4830",
+              "travellerAddons": {
+                "B2B_TRAVELLER_0": {}
+              }
+            }
+          ],
+          "jrnyKey": "CCU$DEL$2026-09-05 16:10$SQ-4830|DEL$SIN$2026-09-06 09:00$SQ-401|SIN$DAC$2026-09-06 20:40$SQ-446"
+        }
+      ],
+      "pnrInfo": [
+        {
+          "pnrGrpNum": "0"
+        }
+      ]
+    },
+    "userDetail": {
+      "profileType": "BUSINESS",
+      "uuid": "32cf240f-4c89-4b79-8600-c48cd226b6d4",
+      "emailId": "anthol.barrow@go-mmt.com",
+      "contactCountryCode": "91",
+      "userPersonalDetail": {
+        "firstName": "HARSHIT",
+        "lastName": "MANI"
+      }
+    },
+    "convenienceFee": {
+      "label": "Convenience Fee"
+    },
+    "importantInfo": {
+      "aggregatorImportantInfo": []
+    },
+    "affiliateConfig": {
+      "affiliateId": "AFFC1411010"
+    },
+    "thankYouPageInfo": {
+      "url": "https://corporate.quest2travel.org/funnel/flights/thankyou?itineraryId=PLACEHOLDER_ITID&crId=PLACEHOLDER_CRID"
+    },
+    "tdsDetails": {
+      "label": "TDS"
+    },
+    "wpm": {},
+    "meta": {
+      "b2bPartnerName": "Q2T"
+    }
+  }
+}

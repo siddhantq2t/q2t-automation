@@ -1,0 +1,103 @@
+# Copy these contents to create environment files
+# (Since .env files are blocked by gitignore, create them manually)
+
+================================================================================
+FILE: .env.staging
+================================================================================
+BASE_URL=https://staging.quest2travel.org
+API_BASE_URL=https://staging.quest2travel.org
+TEST_USERNAME=mmtsiddhant_employe
+TEST_PASSWORD=Quest@2025
+ENV=staging
+NODE_ENV=test
+ACTION_TIMEOUT=10000
+NAVIGATION_TIMEOUT=30000
+TEST_RETRIES=1
+WORKERS=4
+REPORT_DIR=playwright-report
+ALLURE_RESULTS_DIR=allure-results
+
+================================================================================
+FILE: .env.uat
+================================================================================
+BASE_URL=https://corporate.quest2travel.org
+API_BASE_URL=https://corporate.quest2travel.org
+TEST_USERNAME=mmtsiddhant_employe
+TEST_PASSWORD=Quest@2025
+ENV=uat
+NODE_ENV=test
+ACTION_TIMEOUT=10000
+NAVIGATION_TIMEOUT=30000
+TEST_RETRIES=1
+WORKERS=4
+REPORT_DIR=playwright-report
+ALLURE_RESULTS_DIR=allure-results
+
+================================================================================
+FILE: .env.production
+================================================================================
+BASE_URL=https://corporate.quest2travel.in
+API_BASE_URL=https://corporate.quest2travel.in
+TEST_USERNAME=mmttest_mmt
+TEST_PASSWORD=Quest@2025
+ENV=production
+NODE_ENV=test
+ACTION_TIMEOUT=10000
+NAVIGATION_TIMEOUT=30000
+TEST_RETRIES=2
+WORKERS=2
+REPORT_DIR=playwright-report
+ALLURE_RESULTS_DIR=allure-results
+
+================================================================================
+QUICK CREATE COMMANDS:
+================================================================================
+
+# Create .env.staging
+cat > .env.staging << 'EOF'
+BASE_URL=https://staging.quest2travel.org
+API_BASE_URL=https://staging.quest2travel.org
+TEST_USERNAME=mmtsiddhant_employe
+TEST_PASSWORD=Quest@2025
+ENV=staging
+NODE_ENV=test
+ACTION_TIMEOUT=10000
+NAVIGATION_TIMEOUT=30000
+TEST_RETRIES=1
+WORKERS=4
+REPORT_DIR=playwright-report
+ALLURE_RESULTS_DIR=allure-results
+EOF
+
+# Create .env.uat
+cat > .env.uat << 'EOF'
+BASE_URL=https://corporate.quest2travel.org
+API_BASE_URL=https://corporate.quest2travel.org
+TEST_USERNAME=mmtsiddhant_employe
+TEST_PASSWORD=Quest@2025
+ENV=uat
+NODE_ENV=test
+ACTION_TIMEOUT=10000
+NAVIGATION_TIMEOUT=30000
+TEST_RETRIES=1
+WORKERS=4
+REPORT_DIR=playwright-report
+ALLURE_RESULTS_DIR=allure-results
+EOF
+
+# Create .env.production
+cat > .env.production << 'EOF'
+BASE_URL=https://corporate.quest2travel.in
+API_BASE_URL=https://corporate.quest2travel.in
+TEST_USERNAME=mmttest_mmt
+TEST_PASSWORD=Quest@2025
+ENV=production
+NODE_ENV=test
+ACTION_TIMEOUT=10000
+NAVIGATION_TIMEOUT=30000
+TEST_RETRIES=2
+WORKERS=2
+REPORT_DIR=playwright-report
+ALLURE_RESULTS_DIR=allure-results
+EOF
+

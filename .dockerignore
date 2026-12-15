@@ -1,0 +1,49 @@
+# Dependencies
+node_modules
+npm-debug.log
+package-lock.json
+
+# Test results and reports
+test-results
+playwright-report
+allure-results
+allure-report
+
+# Logs
+logs
+*.log
+
+# Environment files
+.env*
+!.env-sample
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Documentation
+*.md
+!README.md
+
+# Build artifacts
+dist
+build
+
+# Coverage
+coverage
+
+# Temporary files
+tmp
+temp
+
+

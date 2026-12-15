@@ -1,0 +1,84 @@
+@import './shared.css';
+
+.test-runs {
+  display: grid;
+  gap: 12px;
+}
+
+.test-run-item {
+  background: var(--gray-50);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  border: 1px solid var(--gray-200);
+  border-left: 3px solid var(--primary);
+  transition: all 0.2s ease;
+}
+
+.test-run-item:hover {
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.run-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-dot.status-running {
+  background: var(--warning);
+}
+
+.status-dot.status-completed {
+  background: var(--success);
+}
+
+.status-dot.status-failed {
+  background: var(--error);
+}
+
+.status-dot.status-stopped {
+  background: var(--gray-400);
+}
+
+.run-info {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.run-progress {
+  font-size: 12px;
+  color: var(--gray-600);
+  margin-top: 8px;
+}
+
+.btn-view-all {
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  padding: 10px 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-top: 16px;
+  width: auto;
+  margin-left: auto;
+  margin-right: auto;
+  display: block;
+}
+
+.btn-view-all:hover {
+  background: var(--primary-dark);
+}
+
