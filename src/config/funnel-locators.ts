@@ -5,7 +5,7 @@
  */
 
 import { Locator, Page } from '@playwright/test';
-import { FUNNEL_HOTEL_CONTENT_SUITE } from './funnel-test-data';
+import { FUNNEL_DOM_HOTEL_REDIRECT_RULES, FUNNEL_HOTEL_CONTENT_SUITE } from './funnel-test-data';
 
 const HOTEL_CONTENT = FUNNEL_HOTEL_CONTENT_SUITE;
 
@@ -275,6 +275,15 @@ export function createB2BHotelFunnelLocators(page: Page) {
       .locator('input[type="checkbox"]')
       .first(),
     noHotelsAvailable: page.getByText(/No Hotels Available/i).first(),
+    /** Sold-out property — recoverable; click CTA to return to listing */
+    propertySoldOutMessage: page
+      .getByText(FUNNEL_DOM_HOTEL_REDIRECT_RULES.detailsFlow.soldOut.messagePattern)
+      .first(),
+    chooseAnotherHotelButton: page
+      .getByRole('button', {
+        name: FUNNEL_DOM_HOTEL_REDIRECT_RULES.detailsFlow.soldOut.chooseAnotherCtaPattern,
+      })
+      .first(),
     listingPageCannotBeLoaded: page.getByText(/Page cannot be loaded/i).first(),
     listingGoBack: page.getByRole('button', { name: /^GO BACK$/i }).first(),
     /** Capture: "BOOK NOW" uppercase on details */

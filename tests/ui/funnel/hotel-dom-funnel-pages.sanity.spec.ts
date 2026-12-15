@@ -236,8 +236,23 @@ test.describe.serial('Hotel Dom Funnel Pages', () => {
       );
     }
 
-    await hotelFunnel.selectPreferredHotel();
-    await hotelFunnel.waitForDetailsPage(FUNNEL_HOTEL_CONTENT_SUITE.timeouts.detailsReadyMs);
+    const detailsReadyMs = FUNNEL_HOTEL_CONTENT_SUITE.timeouts.detailsReadyMs;
+    let nextCardIndex = 0;
+    for (let soldOutTry = 0; soldOutTry < 3; soldOutTry++) {
+      const cardIndex = await hotelFunnel.selectPreferredHotel(nextCardIndex);
+      const detailsOutcome = await hotelFunnel.waitForDetailsPage(detailsReadyMs);
+      if (detailsOutcome === 'sold_out') {
+        const recovered = await hotelFunnel.recoverFromPropertySoldOutToListing(detailsReadyMs);
+        if (!recovered || soldOutTry === 2) {
+          throw new Error(
+            '[HOTEL FUNNEL] Property sold out — CHOOSE ANOTHER HOTEL did not reach bookable details'
+          );
+        }
+        nextCardIndex = cardIndex + 1;
+        continue;
+      }
+      break;
+    }
     logger.info(`[HOTEL DOM PAGES] On details: ${page.url()}`);
   });
 

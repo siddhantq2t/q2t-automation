@@ -205,16 +205,33 @@ export class HotelFunnelListingPage {
         );
       }
 
-      const detailsNav = this.page.waitForURL(/\/funnel\/hotels\/details/, { timeout: T.page });
       try {
         await clickTarget.click({ timeout: T.probeLong });
         logger.info(
           `[HOTEL FUNNEL] Clicked hotel ${titleVisible ? 'title' : 'card'} #${i + 1}: ${label}`
         );
-        await detailsNav;
+
+        const opened = await this.waitForDetailsNavigationOrSoldOut(T.page);
+        if (opened === 'sold_out') {
+          await this.recoverFromPropertySoldOutToListing();
+          errors.push(`card#${i + 1} "${label}": property sold out`);
+          logger.warn(
+            `[HOTEL FUNNEL] Card #${i + 1} sold out — CHOOSE ANOTHER HOTEL → listing, try next card`
+          );
+          continue;
+        }
+        if (opened === 'timeout') {
+          throw new Error('Hotel details URL did not load and sold-out screen not shown');
+        }
+
         logger.info(`[HOTEL FUNNEL] On details: ${this.page.url()}`);
         return i;
       } catch (err) {
+        if (await this.recoverFromPropertySoldOutToListing().catch(() => false)) {
+          errors.push(`card#${i + 1} "${label}": property sold out`);
+          logger.warn(`[HOTEL FUNNEL] Card #${i + 1} sold out (recovered to listing) — try next`);
+          continue;
+        }
         const msg = err instanceof Error ? err.message : String(err);
         errors.push(`card#${i + 1} "${label}": ${msg.split('\n')[0]}`);
         logger.warn(
@@ -259,19 +276,104 @@ export class HotelFunnelListingPage {
     return indices;
   }
 
-  async waitForDetailsPage(timeoutMs = T.slow): Promise<void> {
-    await this.page.waitForURL(/\/funnel\/hotels\/details/, { timeout: timeoutMs });
+  /** After opening a hotel card — details URL, sold-out screen, or timeout. */
+  private async waitForDetailsNavigationOrSoldOut(timeoutMs: number): Promise<
+    'details' | 'sold_out' | 'timeout'
+  > {
+    const started = Date.now();
+    while (Date.now() - started < timeoutMs) {
+      if (await this.isPropertySoldOutVisible()) {
+        return 'sold_out';
+      }
+      if (/\/funnel\/hotels\/details/.test(this.page.url())) {
+        return 'details';
+      }
+      await this.page.waitForTimeout(PAUSE.short);
+    }
+    if (await this.isPropertySoldOutVisible()) {
+      return 'sold_out';
+    }
+    if (/\/funnel\/hotels\/details/.test(this.page.url())) {
+      return 'details';
+    }
+    return 'timeout';
+  }
 
-    await waitForReadyOrFailPageBreak(
-      this.page,
-      'hotels/details',
-      async () => {
+  /** Returns true when sold-out was handled and listing is ready for the next card. */
+  private async handleSoldOutDuringHotelAttempt(cardIndex: number, err: unknown): Promise<boolean> {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!msg.includes('PROPERTY_SOLD_OUT') && !(await this.isPropertySoldOutVisible())) {
+      return false;
+    }
+    const recovered = await this.recoverFromPropertySoldOutToListing();
+    if (!recovered) {
+      return false;
+    }
+    logger.warn(`[HOTEL FUNNEL] Sold out during book/review on card #${cardIndex + 1} — retry next hotel`);
+    return true;
+  }
+
+  private async isPropertySoldOutVisible(): Promise<boolean> {
+    const message = await this.loc.propertySoldOutMessage
+      .isVisible({ timeout: T.probeFast })
+      .catch(() => false);
+    if (!message) {
+      return false;
+    }
+    return this.loc.chooseAnotherHotelButton.isVisible({ timeout: T.probeFast }).catch(() => false);
+  }
+
+  /**
+   * Sold-out inventory is expected in UAT — not FUNNEL_PAGE_BREAK.
+   * Clicks CHOOSE ANOTHER HOTEL and waits for listing cards again.
+   */
+  async recoverFromPropertySoldOutToListing(timeoutMs = T.slow): Promise<boolean> {
+    if (!(await this.isPropertySoldOutVisible())) {
+      return false;
+    }
+    logger.info('[HOTEL FUNNEL] Property sold out — clicking CHOOSE ANOTHER HOTEL');
+    await this.loc.chooseAnotherHotelButton.click({ timeout: T.probeLong });
+    await this.waitForListingPage(timeoutMs);
+    return true;
+  }
+
+  async waitForDetailsPage(timeoutMs = T.slow): Promise<'ready' | 'sold_out'> {
+    const nav = await this.waitForDetailsNavigationOrSoldOut(Math.min(timeoutMs, T.page));
+    if (nav === 'sold_out') {
+      return 'sold_out';
+    }
+    if (nav === 'timeout') {
+      await this.page.waitForURL(/\/funnel\/hotels\/details/, { timeout: timeoutMs }).catch(() => null);
+    }
+
+    const tracker = new FunnelApiFailureTracker();
+    tracker.attach(this.page);
+    const started = Date.now();
+    const pollMs = PAUSE.short;
+    try {
+      while (Date.now() - started < timeoutMs) {
+        await assertNoFunnelPageBreak(this.page, 'hotels/details', tracker);
+        if (await this.isPropertySoldOutVisible()) {
+          return 'sold_out';
+        }
         const cta = this.loc.bookNow.or(this.loc.selectRoom).first();
-        return cta.isVisible({ timeout: T.probeFast }).catch(() => false);
-      },
-      timeoutMs
-    );
-    logger.info('[HOTEL FUNNEL] Details ready (Book Now or Select visible)');
+        if (await cta.isVisible({ timeout: T.probeFast }).catch(() => false)) {
+          logger.info('[HOTEL FUNNEL] Details ready (Book Now or Select visible)');
+          return 'ready';
+        }
+        await this.page.waitForTimeout(pollMs);
+      }
+      if (await this.isPropertySoldOutVisible()) {
+        return 'sold_out';
+      }
+      await assertNoFunnelPageBreak(this.page, 'hotels/details', tracker);
+      throw new Error(
+        `[FUNNEL_WAIT_TIMEOUT] step=hotels/details Book Now/Select not visible within ${timeoutMs}ms ` +
+          `(no sold-out screen). cb=${tracker.format()} | URL=${this.page.url()}`
+      );
+    } finally {
+      tracker.detach(this.page);
+    }
   }
 
   /**
@@ -314,10 +416,46 @@ export class HotelFunnelListingPage {
       }
       nextStart = cardIndex + 1;
 
-      await this.waitForDetailsPage(T.slow);
-      await this.selectRoomAndProceedToReview();
+      const detailsOutcome = await this.waitForDetailsPage(T.slow);
+      if (detailsOutcome === 'sold_out') {
+        const recovered = await this.recoverFromPropertySoldOutToListing();
+        if (!recovered) {
+          throw new Error('[HOTEL FUNNEL] Sold-out screen visible but CHOOSE ANOTHER HOTEL did not return to listing');
+        }
+        attemptErrors.push(`card#${cardIndex + 1}: property sold out (inventory)`);
+        logger.warn(`[HOTEL FUNNEL] Sold out on card #${cardIndex + 1} — retry next hotel`);
+        if (attempt === maxAttempts) {
+          break;
+        }
+        continue;
+      }
 
-      const result = await this.waitForReviewPageResult(FUNNEL_DOM_HOTEL_REDIRECT_RULES.review.maxLoadMs);
+      try {
+        await this.selectRoomAndProceedToReview();
+      } catch (bookErr) {
+        if (await this.handleSoldOutDuringHotelAttempt(cardIndex, bookErr)) {
+          attemptErrors.push(`card#${cardIndex + 1}: property sold out during book/review`);
+          if (attempt === maxAttempts) {
+            break;
+          }
+          continue;
+        }
+        throw bookErr;
+      }
+
+      let result: { ok: true } | { ok: false; error: string; hotelId: string | null };
+      try {
+        result = await this.waitForReviewPageResult(FUNNEL_DOM_HOTEL_REDIRECT_RULES.review.maxLoadMs);
+      } catch (reviewErr) {
+        if (await this.handleSoldOutDuringHotelAttempt(cardIndex, reviewErr)) {
+          attemptErrors.push(`card#${cardIndex + 1}: property sold out during book/review`);
+          if (attempt === maxAttempts) {
+            break;
+          }
+          continue;
+        }
+        throw reviewErr;
+      }
       if (result.ok) {
         logger.info(`[HOTEL FUNNEL] Review ready on attempt ${attempt} (card #${cardIndex + 1})`);
         return 'review_ready';
@@ -386,6 +524,9 @@ export class HotelFunnelListingPage {
       if (/\/funnel\/hotels\/review/.test(this.page.url())) {
         break;
       }
+      if (await this.isPropertySoldOutVisible()) {
+        throw new Error('PROPERTY_SOLD_OUT: inventory closed while opening review');
+      }
 
       const dismissed = await handleConfirmRoomPopup(this.page, T.probe);
       if (dismissed) {
@@ -410,7 +551,18 @@ export class HotelFunnelListingPage {
       await this.page.waitForTimeout(PAUSE.short);
     }
 
-    await this.page.waitForURL(/\/funnel\/hotels\/review/, { timeout: T.page });
+    if (await this.isPropertySoldOutVisible()) {
+      throw new Error('PROPERTY_SOLD_OUT: inventory closed while opening review');
+    }
+
+    try {
+      await this.page.waitForURL(/\/funnel\/hotels\/review/, { timeout: T.page });
+    } catch (urlErr) {
+      if (await this.isPropertySoldOutVisible()) {
+        throw new Error('PROPERTY_SOLD_OUT: inventory closed while opening review');
+      }
+      throw urlErr;
+    }
     this.lastReviewComponentResponse = await reviewResponsePromise;
     logger.info(`[HOTEL FUNNEL] On review: ${this.page.url()}`);
   }

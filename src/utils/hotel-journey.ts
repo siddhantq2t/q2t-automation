@@ -166,8 +166,28 @@ export async function reachHotelDetails(
     );
   }
 
-  await journey.hotelFunnel.selectPreferredHotel();
-  await journey.hotelFunnel.waitForDetailsPage(FUNNEL_HOTEL_CONTENT_SUITE.timeouts.detailsReadyMs);
+  const maxSoldOutRetries = 3;
+  let nextCardIndex = 0;
+  for (let soldOutTry = 0; soldOutTry < maxSoldOutRetries; soldOutTry++) {
+    const cardIndex = await journey.hotelFunnel.selectPreferredHotel(nextCardIndex);
+    const detailsOutcome = await journey.hotelFunnel.waitForDetailsPage(
+      FUNNEL_HOTEL_CONTENT_SUITE.timeouts.detailsReadyMs
+    );
+    if (detailsOutcome === 'sold_out') {
+      const recovered = await journey.hotelFunnel.recoverFromPropertySoldOutToListing(
+        FUNNEL_HOTEL_CONTENT_SUITE.timeouts.detailsReadyMs
+      );
+      if (!recovered || soldOutTry === maxSoldOutRetries - 1) {
+        throw new Error(
+          '[HOTEL JOURNEY] Property sold out — CHOOSE ANOTHER HOTEL did not reach bookable details'
+        );
+      }
+      nextCardIndex = cardIndex + 1;
+      logger.warn(`[HOTEL JOURNEY] Sold out — retry hotel card (${soldOutTry + 1}/${maxSoldOutRetries})`);
+      continue;
+    }
+    break;
+  }
   logger.info(`[HOTEL JOURNEY] On hotel details: ${page.url()}`);
 
   return journey;

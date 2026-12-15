@@ -239,6 +239,14 @@ export const FUNNEL_DOM_HOTEL_REDIRECT_RULES = {
     skipHostelCards: false,
     preferNameIncludes: ['goSTOPS'] as const,
     maxHotelAttempts: 5,
+    /**
+     * Normal inventory gap — not a funnel page-break. User picks another card from listing.
+     * MCP capture: "The property is sold out." + CHOOSE ANOTHER HOTEL (Q2T shell, not GO BACK).
+     */
+    soldOut: {
+      messagePattern: /The property is sold out/i,
+      chooseAnotherCtaPattern: /^CHOOSE ANOTHER HOTEL$/i,
+    },
   },
   review: {
     /** Q2T selectNeeded → ADD TO ITINERARY (B2B EReviewPageBookButton); COMPLETE BOOKING = direct book */

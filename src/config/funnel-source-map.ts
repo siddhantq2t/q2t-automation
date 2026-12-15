@@ -102,6 +102,14 @@ export const FUNNEL_LOCATOR_META = {
   },
   /** createB2BHotelFunnelLocators — details screen content keys */
   b2bHotelDetails: {
+    propertySoldOutMessage: {
+      source: 'B2B-Shopfront / Q2T hotel funnel — sold-out inventory (not page-break)',
+      strategy: 'text',
+    },
+    chooseAnotherHotelButton: {
+      source: 'B2B-Shopfront / Q2T hotel funnel — returns to listing',
+      strategy: 'role',
+    },
     okayButton: { source: FUNNEL_UI_SOURCES.q2t.addServices, strategy: 'role' },
     searchLoadingModal: {
       source: 'Corp-Q2T-UI .loadingSectionModal — funnel redirect overlay',
